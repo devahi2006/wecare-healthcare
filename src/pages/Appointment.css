@@ -1,0 +1,126 @@
+.appointment-page {
+  min-height: calc(100vh - 80px);
+  background: #f4f8fc;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50px 20px;
+}
+
+.appointment-box {
+  width: 100%;
+  max-width: 550px;
+  background: white;
+  padding: 35px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.appointment-box h1 {
+  text-align: center;
+  color: #1976d2;
+  margin-bottom: 10px;
+}
+
+.appointment-subtitle {
+  text-align: center;
+  color: #555;
+  margin-bottom: 30px;
+}
+
+.appointment-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.appointment-box label {
+  font-weight: 600;
+  color: #333;
+  margin-top: 10px;
+}
+
+.appointment-box input,
+.appointment-box select {
+  width: 100%;
+  padding: 13px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+  background: white;
+}
+
+.appointment-box input:focus,
+.appointment-box select:focus {
+  outline: none;
+  border-color: #1976d2;
+}
+
+.appointment-box button {
+  margin-top: 20px;
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  background: #1976d2;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.appointment-box button:hover {
+  background: #1565c0;
+}
+
+/* Confirmation */
+
+.confirmation-box {
+  width: 100%;
+  max-width: 550px;
+  background: white;
+  padding: 35px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.confirmation-box h1 {
+  text-align: center;
+  color: #1976d2;
+  margin-bottom: 30px;
+}
+
+.confirmation-box p {
+  padding: 12px;
+  margin: 8px 0;
+  background: #f5f8fb;
+  border-radius: 6px;
+}
+
+.confirmation-box button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: #dc3545;
+}
+
+.cancel-button:hover {
+  background: #c82333;
+}
+
+.another-button {
+  background: #1976d2;
+}
+
+.another-button:hover {
+  background: #1565c0;
+}

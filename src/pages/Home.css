@@ -1,0 +1,153 @@
+.home {
+  width: 100%;
+  text-align: center;
+}
+
+.hero {
+  width: 100%;
+  min-height: 450px;
+  background-color: #eaf6ff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 60px 20px;
+  box-sizing: border-box;
+}
+
+.hero-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.hero-content h1 {
+  color: #1769aa;
+  font-size: 42px;
+  line-height: 1.2;
+  margin: 0 0 20px;
+}
+
+.hero-content p {
+  color: #555;
+  font-size: 19px;
+  line-height: 1.6;
+  max-width: 750px;
+  margin: 0 auto 30px;
+}
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.hero-buttons button {
+  padding: 13px 25px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background-color: #1976d2;
+  color: white;
+  border: 1px solid #1976d2;
+}
+
+.primary-btn:hover {
+  background-color: #125ca8;
+}
+
+.secondary-btn {
+  background-color: white;
+  color: #1976d2;
+  border: 1px solid #1976d2;
+}
+
+.secondary-btn:hover {
+  background-color: #eaf6ff;
+}
+
+.services {
+  width: 100%;
+  padding: 55px 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.services h2 {
+  color: #1769aa;
+  font-size: 32px;
+  margin: 0 0 35px;
+}
+
+.service-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.service-card {
+  width: 280px;
+  min-height: 180px;
+
+  padding: 25px;
+  background-color: white;
+
+  border: 1px solid #ddd;
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.service-card > div {
+  font-size: 35px;
+}
+
+.service-card h3 {
+  color: #1976d2;
+  margin: 12px 0;
+}
+
+.service-card p {
+  color: #666;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    padding: 50px 20px;
+  }
+
+  .hero-content h1 {
+    font-size: 30px;
+  }
+
+  .hero-content p {
+    font-size: 17px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+
+  .hero-buttons button {
+    width: 200px;
+  }
+
+  .service-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}

@@ -1,0 +1,93 @@
+.doctors-page {
+  min-height: calc(100vh - 70px);
+  padding: 50px 8%;
+  background: #f5faff;
+}
+
+.doctors-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.doctors-header h1 {
+  color: #123b5d;
+  font-size: 38px;
+  margin-bottom: 10px;
+}
+
+.doctors-header p {
+  color: #64748b;
+  font-size: 17px;
+}
+
+.doctors-header input {
+  width: min(500px, 90%);
+  margin-top: 25px;
+  padding: 14px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+}
+
+.doctors-header input:focus {
+  border-color: #2196f3;
+}
+
+.doctor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 25px;
+}
+
+.doctor-card {
+  background: white;
+  padding: 30px;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  transition: 0.25s;
+}
+
+.doctor-card:hover {
+  transform: translateY(-5px);
+}
+
+.doctor-icon {
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.doctor-card h2 {
+  color: #123b5d;
+  margin-bottom: 8px;
+}
+
+.doctor-card p {
+  color: #64748b;
+}
+
+.doctor-card .specialization {
+  color: #2196f3;
+  font-weight: 600;
+}
+
+.book-button {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 11px 18px;
+  background: #2196f3;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.book-button:hover {
+  background: #1976d2;
+}
+
+.no-doctors {
+  text-align: center;
+  grid-column: 1 / -1;
+}

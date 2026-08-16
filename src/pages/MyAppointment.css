@@ -1,0 +1,81 @@
+.my-appointment-page {
+  min-height: 85vh;
+  background: #f4f9fd;
+  padding: 50px 20px;
+}
+
+.my-appointment-box {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.my-appointment-box h1 {
+  text-align: center;
+  color: #1769aa;
+  margin-bottom: 35px;
+}
+
+.my-appointment-box h2 {
+  color: #1769aa;
+  margin-bottom: 15px;
+}
+
+.appointment-card,
+.history-card {
+  border: 1px solid #dbe7f0;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: #fafdff;
+}
+
+.appointment-card p,
+.history-card p {
+  margin: 10px 0;
+}
+
+.confirmed {
+  color: #16803c;
+}
+
+.cancel-button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.cancel-button:hover {
+  background: #b52a37;
+}
+
+.no-appointment {
+  border: 1px dashed #bbb;
+  padding: 25px;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.no-appointment button {
+  background: #1976d2;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.history-section {
+  margin-top: 40px;
+}
+
+.history-card {
+  border-left: 5px solid #1976d2;
+}
