@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Register.css";
@@ -8,44 +9,56 @@ function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
 
-    if (!name || !email || !password) {
+    if (!name.trim() || !email.trim() || !password) {
       alert("Please fill all fields.");
       return;
     }
 
-    const users = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
+    try {
+      setLoading(true);
 
-    const existingUser = users.find(
-      (user) => user.email === email
-    );
+      const response = await fetch(
+        "http://https://wecare-backend-8aw2.onrender.com/api/users/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            password: password,
+          }),
+        }
+      );
 
-    if (existingUser) {
-      alert("An account with this email already exists.");
-      return;
+      const data = await response.text();
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          alert("An account with this email already exists.");
+        } else {
+          alert(data || "Registration failed. Please try again.");
+        }
+        return;
+      }
+
+      alert("Account created successfully!");
+
+      // Redirect to Login
+      navigate("/login");
+
+    } catch (error) {
+      console.error("Registration error:", error);
+      alert("Unable to connect to server. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    const newUser = {
-      name,
-      email,
-      password,
-    };
-
-    users.push(newUser);
-
-    localStorage.setItem(
-      "users",
-      JSON.stringify(users)
-    );
-
-    alert("Account created successfully!");
-
-    navigate("/login");
   };
 
   return (
@@ -59,6 +72,7 @@ function Register() {
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            required
           />
 
           <input
@@ -66,19 +80,20 @@ function Register() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           />
 
           <input
             type="password"
             placeholder="Password"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
           />
 
-          <button type="submit">
-            Create Account
+          <button type="submit" disabled={loading}>
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

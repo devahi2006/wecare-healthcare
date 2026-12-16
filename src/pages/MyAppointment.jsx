@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./MyAppointment.css";
@@ -6,9 +7,36 @@ function MyAppointment() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
-  const [appointment, setAppointment] = useState(null);
-  const [history, setHistory] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
+  // Fetch appointments from MySQL
+  const fetchAppointments = async (email) => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `http://https://wecare-backend-8aw2.onrender.com/api/appointments/user/${encodeURIComponent(email)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to load appointments");
+      }
+
+      const data = await response.json();
+      setAppointments(data);
+
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Check login and load appointments
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
 
@@ -17,109 +45,137 @@ function MyAppointment() {
       return;
     }
 
-    const loggedUser = JSON.parse(savedUser);
+    try {
+      const loggedUser = JSON.parse(savedUser);
 
-    setUser(loggedUser);
-
-    // Current appointment
-    const savedAppointment =
-      localStorage.getItem("appointment");
-
-    if (savedAppointment) {
-      try {
-        const current = JSON.parse(savedAppointment);
-
-        if (
-          current.email === loggedUser.email
-        ) {
-          setAppointment(current);
-        }
-      } catch {
-        console.log("Invalid appointment data");
+      if (!loggedUser.email) {
+        navigate("/login");
+        return;
       }
+
+      setUser(loggedUser);
+      fetchAppointments(loggedUser.email);
+
+    } catch (error) {
+      console.error("Invalid user data:", error);
+      navigate("/login");
     }
-
-    // Appointment history
-    const savedHistory = JSON.parse(
-      localStorage.getItem("appointmentHistory") || "[]"
-    );
-
-    const userHistory = savedHistory.filter(
-      (item) =>
-        item.email === loggedUser.email
-    );
-
-    setHistory(userHistory);
   }, [navigate]);
 
-  const cancelAppointment = () => {
+  // Separate upcoming and cancelled appointments
+  const upcomingAppointments = appointments.filter(
+    (item) => item.status !== "CANCELLED"
+  );
+
+  const history = appointments.filter(
+    (item) => item.status === "CANCELLED"
+  );
+
+  // Cancel appointment
+  const cancelAppointment = async (id) => {
     const confirmCancel = window.confirm(
       "Are you sure you want to cancel this appointment?"
     );
 
-    if (!confirmCancel) {
-      return;
+    if (!confirmCancel) return;
+
+    try {
+      const response = await fetch(
+        `http://https://wecare-backend-8aw2.onrender.com/api/appointments/${id}/cancel`,
+        {
+          method: "PUT"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to cancel appointment");
+      }
+
+      await response.json();
+
+      alert("Appointment cancelled successfully!");
+
+      await fetchAppointments(user.email);
+
+    } catch (error) {
+      console.error("Cancellation error:", error);
+      alert(error.message);
     }
-
-    localStorage.removeItem("appointment");
-
-    setAppointment(null);
-
-    alert("Appointment cancelled successfully.");
   };
 
   if (!user) {
     return null;
   }
 
+  if (loading) {
+    return (
+      <div className="my-appointment-page">
+        <p>Loading your appointments...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="my-appointment-page">
       <div className="my-appointment-box">
+
         <h1>My Appointment</h1>
 
-        {/* UPCOMING */}
+        {error && (
+          <p className="no-appointment">
+            {error}
+          </p>
+        )}
+
+        {/* UPCOMING APPOINTMENTS */}
         <section>
           <h2>Upcoming Appointment</h2>
 
-          {appointment ? (
-            <div className="appointment-card">
-              <p>
-                <strong>Patient:</strong>{" "}
-                {appointment.name}
-              </p>
-
-              <p>
-                <strong>Email:</strong>{" "}
-                {appointment.email}
-              </p>
-
-              <p>
-                <strong>Doctor:</strong>{" "}
-                {appointment.doctor}
-              </p>
-
-              <p>
-                <strong>Date:</strong>{" "}
-                {appointment.date}
-              </p>
-
-              <p>
-                <strong>Time:</strong>{" "}
-                {appointment.time}
-              </p>
-
-              <p className="confirmed">
-                <strong>Status:</strong>{" "}
-                Confirmed
-              </p>
-
-              <button
-                className="cancel-button"
-                onClick={cancelAppointment}
+          {upcomingAppointments.length > 0 ? (
+            upcomingAppointments.map((item) => (
+              <div
+                className="appointment-card"
+                key={item.id}
               >
-                Cancel Appointment
-              </button>
-            </div>
+                <p>
+                  <strong>Patient:</strong>{" "}
+                  {item.patientName}
+                </p>
+
+                <p>
+                  <strong>Email:</strong>{" "}
+                  {item.email}
+                </p>
+
+                <p>
+                  <strong>Doctor:</strong>{" "}
+                  {item.doctor?.name || "Doctor"}
+                </p>
+
+                <p>
+                  <strong>Date:</strong>{" "}
+                  {item.appointmentDate}
+                </p>
+
+                <p>
+                  <strong>Time:</strong>{" "}
+                  {item.appointmentTime?.slice(0, 5)}
+                </p>
+
+                <p className="confirmed">
+                  <strong>Status:</strong>{" "}
+                  {item.status}
+                </p>
+
+                <button
+                  className="cancel-button"
+                  onClick={() => cancelAppointment(item.id)}
+                  disabled={item.status === "CANCELLED"}
+                >
+                  Cancel Appointment
+                </button>
+              </div>
+            ))
           ) : (
             <div className="no-appointment">
               <p>
@@ -127,9 +183,7 @@ function MyAppointment() {
               </p>
 
               <button
-                onClick={() =>
-                  navigate("/doctors")
-                }
+                onClick={() => navigate("/doctors")}
               >
                 Book Appointment
               </button>
@@ -137,7 +191,7 @@ function MyAppointment() {
           )}
         </section>
 
-        {/* HISTORY */}
+        {/* APPOINTMENT HISTORY */}
         <section className="history-section">
           <h2>Appointment History</h2>
 
@@ -145,35 +199,36 @@ function MyAppointment() {
             <p>No appointment history found.</p>
           ) : (
             <div>
-              {history.map((item, index) => (
+              {history.map((item) => (
                 <div
                   className="history-card"
-                  key={index}
+                  key={item.id}
                 >
                   <p>
                     <strong>Doctor:</strong>{" "}
-                    {item.doctor}
+                    {item.doctor?.name || "Doctor"}
                   </p>
 
                   <p>
                     <strong>Date:</strong>{" "}
-                    {item.date}
+                    {item.appointmentDate}
                   </p>
 
                   <p>
                     <strong>Time:</strong>{" "}
-                    {item.time}
+                    {item.appointmentTime?.slice(0, 5)}
                   </p>
 
                   <p>
                     <strong>Status:</strong>{" "}
-                    {item.status || "Confirmed"}
+                    {item.status}
                   </p>
                 </div>
               ))}
             </div>
           )}
         </section>
+
       </div>
     </div>
   );

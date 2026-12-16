@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Link,
@@ -12,8 +13,9 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
@@ -21,44 +23,62 @@ function Login() {
       return;
     }
 
-    const users = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
+    try {
+      setLoading(true);
 
-    const existingUser = users.find(
-      (user) =>
-        user.email === email &&
-        user.password === password
-    );
+      const response = await fetch(
+        "http://https://wecare-backend-8aw2.onrender.com/api/users/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        }
+      );
 
-    if (!existingUser) {
-      alert("Invalid email or password.");
-      return;
-    }
+      const data = await response.text();
 
-    // Save logged-in user
-    const loggedInUser = {
-      name: existingUser.name,
-      email: existingUser.email,
-    };
+      if (!response.ok) {
+        alert(data || "Invalid email or password.");
+        return;
+      }
 
-    localStorage.setItem(
-      "user",
-      JSON.stringify(loggedInUser)
-    );
+      // Save logged-in user
+      const loggedInUser = {
+        name: data.replace("Login successful. Welcome ", ""),
+        email: email,
+      };
 
-    // Tell Navbar that the user has logged in
-    window.dispatchEvent(
-      new Event("userChanged")
-    );
+      localStorage.setItem(
+        "user",
+        JSON.stringify(loggedInUser)
+      );
 
-    // Redirect after login
-    const redirect = searchParams.get("redirect");
+      // Notify Navbar
+      window.dispatchEvent(
+        new Event("userChanged")
+      );
 
-    if (redirect === "/appointment") {
-      navigate("/appointment");
-    } else {
-      navigate("/");
+      alert("Login successful!");
+
+      // Redirect after login
+      const redirect = searchParams.get("redirect");
+
+      if (redirect === "/appointment") {
+        navigate("/appointment");
+      } else {
+        navigate("/");
+      }
+
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Unable to connect to server. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,6 +93,7 @@ function Login() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           />
 
           <input
@@ -80,10 +101,11 @@ function Login() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
           />
 
-          <button type="submit">
-            Login
+          <button type="submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 

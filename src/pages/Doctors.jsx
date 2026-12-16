@@ -1,17 +1,48 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import doctors from "../data/doctors";
 import "./Doctors.css";
 
 function Doctors() {
   const navigate = useNavigate();
+
   const [search, setSearch] = useState("");
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+ fetch("https://wecare-backend-8aw2.onrender.com/api/doctors")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch doctors");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setDoctors(data);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching doctors:", error);
+        setError("Unable to load doctors. Please try again.");
+        setLoading(false);
+      });
+  }, []);
 
   const filteredDoctors = doctors.filter((doctor) =>
     `${doctor.name} ${doctor.specialization}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
+
+  if (loading) {
+    return <p>Loading doctors...</p>;
+  }
+
+  if (error) {
+    return <p className="no-doctors">{error}</p>;
+  }
 
   return (
     <div className="doctors-page">
@@ -39,12 +70,20 @@ function Doctors() {
 
             <h3>{doctor.specialization}</h3>
 
-            <p>{doctor.experience}</p>
+            <p>
+              Experience: {doctor.experienceYears} years
+            </p>
+
+            <p>
+              Consultation Fee: ₹{doctor.consultationFee}
+            </p>
+
+            <p>
+              Available: {doctor.availableDays}
+            </p>
 
             <button
-              onClick={() =>
-                navigate(`/doctor/${doctor.id}`)
-              }
+              onClick={() => navigate(`/doctor/${doctor.id}`)}
             >
               View Profile
             </button>
