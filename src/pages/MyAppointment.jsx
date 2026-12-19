@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./MyAppointment.css";
 
+const API_URL = "https://wecare-backend-8aw2.onrender.com";
+
 function MyAppointment() {
   const navigate = useNavigate();
 
@@ -11,18 +13,40 @@ function MyAppointment() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch appointments from MySQL
+  // Get JWT token
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("Your session has expired. Please login again.");
+    }
+
+    return {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    };
+  };
+
+  // Fetch appointments
   const fetchAppointments = async (email) => {
     try {
       setLoading(true);
       setError("");
 
       const response = await fetch(
-        `http://https://wecare-backend-8aw2.onrender.com/api/appointments/user/${encodeURIComponent(email)}`
+        `${API_URL}/api/appointments/user/${encodeURIComponent(email)}`,
+        {
+          method: "GET",
+          headers: getAuthHeaders()
+        }
       );
 
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Authentication failed. Please login again.");
+      }
+
       if (!response.ok) {
-        throw new Error("Failed to load appointments");
+        throw new Error("Failed to load appointments.");
       }
 
       const data = await response.json();
@@ -31,16 +55,18 @@ function MyAppointment() {
     } catch (error) {
       console.error("Error fetching appointments:", error);
       setError(error.message);
+
     } finally {
       setLoading(false);
     }
   };
 
-  // Check login and load appointments
+  // Check login
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
 
-    if (!savedUser) {
+    if (!savedUser || !token) {
       navigate("/login");
       return;
     }
@@ -62,7 +88,7 @@ function MyAppointment() {
     }
   }, [navigate]);
 
-  // Separate upcoming and cancelled appointments
+  // Separate appointments
   const upcomingAppointments = appointments.filter(
     (item) => item.status !== "CANCELLED"
   );
@@ -81,17 +107,20 @@ function MyAppointment() {
 
     try {
       const response = await fetch(
-        `http://https://wecare-backend-8aw2.onrender.com/api/appointments/${id}/cancel`,
+        `${API_URL}/api/appointments/${id}/cancel`,
         {
-          method: "PUT"
+          method: "PUT",
+          headers: getAuthHeaders()
         }
       );
 
-      if (!response.ok) {
-        throw new Error("Unable to cancel appointment");
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Authentication failed. Please login again.");
       }
 
-      await response.json();
+      if (!response.ok) {
+        throw new Error("Unable to cancel appointment.");
+      }
 
       alert("Appointment cancelled successfully!");
 
@@ -182,9 +211,7 @@ function MyAppointment() {
                 You don't have an upcoming appointment.
               </p>
 
-              <button
-                onClick={() => navigate("/doctors")}
-              >
+              <button onClick={() => navigate("/doctors")}>
                 Book Appointment
               </button>
             </div>
@@ -198,34 +225,32 @@ function MyAppointment() {
           {history.length === 0 ? (
             <p>No appointment history found.</p>
           ) : (
-            <div>
-              {history.map((item) => (
-                <div
-                  className="history-card"
-                  key={item.id}
-                >
-                  <p>
-                    <strong>Doctor:</strong>{" "}
-                    {item.doctor?.name || "Doctor"}
-                  </p>
+            history.map((item) => (
+              <div
+                className="history-card"
+                key={item.id}
+              >
+                <p>
+                  <strong>Doctor:</strong>{" "}
+                  {item.doctor?.name || "Doctor"}
+                </p>
 
-                  <p>
-                    <strong>Date:</strong>{" "}
-                    {item.appointmentDate}
-                  </p>
+                <p>
+                  <strong>Date:</strong>{" "}
+                  {item.appointmentDate}
+                </p>
 
-                  <p>
-                    <strong>Time:</strong>{" "}
-                    {item.appointmentTime?.slice(0, 5)}
-                  </p>
+                <p>
+                  <strong>Time:</strong>{" "}
+                  {item.appointmentTime?.slice(0, 5)}
+                </p>
 
-                  <p>
-                    <strong>Status:</strong>{" "}
-                    {item.status}
-                  </p>
-                </div>
-              ))}
-            </div>
+                <p>
+                  <strong>Status:</strong>{" "}
+                  {item.status}
+                </p>
+              </div>
+            ))
           )}
         </section>
 

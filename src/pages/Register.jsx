@@ -23,7 +23,7 @@ function Register() {
       setLoading(true);
 
       const response = await fetch(
-        "http://https://wecare-backend-8aw2.onrender.com/api/users/register",
+        "https://wecare-backend-8aw2.onrender.com/api/users/register",
         {
           method: "POST",
           headers: {
@@ -49,8 +49,6 @@ function Register() {
       }
 
       alert("Account created successfully!");
-
-      // Redirect to Login
       navigate("/login");
 
     } catch (error) {
@@ -99,9 +97,7 @@ function Register() {
 
         <p>
           Already have an account?{" "}
-          <Link to="/login">
-            Login
-          </Link>
+          <Link to="/login">Login</Link>
         </p>
       </div>
     </div>
