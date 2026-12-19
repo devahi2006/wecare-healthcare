@@ -1,20 +1,83 @@
+
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import doctors from "../data/doctors";
 import "./DoctorDetails.css";
+
+const API_URL =
+  "https://wecare-backend-8aw2.onrender.com/api/doctors";
 
 function DoctorDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const doctor = doctors.find(
-    (doctor) => doctor.id === id
-  );
+  const [doctor, setDoctor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!doctor) {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchDoctor = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Accept: "application/json",
+          },
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch doctors.");
+        }
+
+        const data = await response.json();
+
+        const selectedDoctor = data.find(
+          (item) => String(item.id) === String(id)
+        );
+
+        if (!selectedDoctor) {
+          throw new Error("Doctor not found.");
+        }
+
+        setDoctor(selectedDoctor);
+
+      } catch (err) {
+        if (err.name === "AbortError") return;
+
+        console.error("Doctor details error:", err);
+        setError(err.message);
+
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchDoctor();
+
+    return () => controller.abort();
+  }, [id]);
+
+  if (loading) {
     return (
       <div className="doctor-details-page">
         <div className="doctor-details-box">
-          <h1>Doctor Not Found</h1>
+          <h2>Loading doctor details...</h2>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !doctor) {
+    return (
+      <div className="doctor-details-page">
+        <div className="doctor-details-box">
+          <h1>{error || "Doctor Not Found"}</h1>
 
           <button onClick={() => navigate("/doctors")}>
             Back to Doctors
@@ -27,6 +90,7 @@ function DoctorDetails() {
   return (
     <div className="doctor-details-page">
       <div className="doctor-details-box">
+
         <div className="doctor-large-icon">
           👨‍⚕️
         </div>
@@ -35,28 +99,27 @@ function DoctorDetails() {
 
         <h2>{doctor.specialization}</h2>
 
-        <div className="doctor-rating">
-          ⭐ {doctor.rating} Rating
-        </div>
-
         <div className="details-item">
           <strong>Experience</strong>
-          <span>{doctor.experience}</span>
-        </div>
-
-        <div className="details-item">
-          <strong>About</strong>
-          <span>{doctor.about}</span>
+          <span>
+            {doctor.experienceYears ?? "N/A"} years
+          </span>
         </div>
 
         <div className="details-item">
           <strong>Available Days</strong>
-          <span>{doctor.days}</span>
+          <span>
+            {doctor.availableDays || "Not specified"}
+          </span>
         </div>
 
         <div className="details-item">
           <strong>Consultation Fee</strong>
-          <span>{doctor.fee}</span>
+          <span>
+            {doctor.consultationFee != null
+              ? `₹${doctor.consultationFee}`
+              : "Not specified"}
+          </span>
         </div>
 
         <button
@@ -67,6 +130,13 @@ function DoctorDetails() {
         >
           Book Appointment
         </button>
+
+        <button
+          onClick={() => navigate("/doctors")}
+        >
+          Back to Doctors
+        </button>
+
       </div>
     </div>
   );

@@ -2,12 +2,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Doctors.css";
-import API_BASE_URL from "../config";
 
-const response = await fetch(
-  `${API_BASE_URL}/api/doctors`
-);
-// Deployed Spring Boot API
 const API_URL =
   "https://wecare-backend-8aw2.onrender.com/api/doctors";
 
@@ -19,7 +14,7 @@ function Doctors() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch doctors from backend
+  // Fetch doctors from deployed backend
   const fetchDoctors = async (signal) => {
     try {
       setLoading(true);
@@ -35,32 +30,29 @@ function Doctors() {
 
       if (!response.ok) {
         throw new Error(
-          `Server error: ${response.status} ${response.statusText}`
+          `Server error: ${response.status}`
         );
       }
 
       const data = await response.json();
 
-      // Validate API response
       if (!Array.isArray(data)) {
-        throw new Error("Invalid doctor data received from server.");
+        throw new Error("Invalid doctor data received.");
       }
-
-      console.log("Doctors fetched successfully:", data);
 
       setDoctors(data);
+
+      console.log("Doctors loaded:", data);
+
     } catch (err) {
-      if (err.name === "AbortError") {
-        return;
-      }
+      if (err.name === "AbortError") return;
 
       console.error("Doctor API Error:", err);
 
       setError(
-        err.message === "Failed to fetch"
-          ? "Unable to connect to the server. Check your internet connection or backend CORS settings."
-          : err.message || "Unable to load doctors."
+        err.message || "Unable to load doctors."
       );
+
     } finally {
       if (!signal.aborted) {
         setLoading(false);
@@ -68,30 +60,30 @@ function Doctors() {
     }
   };
 
-  // Load doctors when page opens
+  // Load doctors on page opening
   useEffect(() => {
     const controller = new AbortController();
 
     fetchDoctors(controller.signal);
 
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, []);
 
-  // Search doctors
+  // Search functionality
   const filteredDoctors = doctors.filter((doctor) => {
     const searchText = search.toLowerCase();
 
     return (
-      (doctor.name || "").toLowerCase().includes(searchText) ||
+      (doctor.name || "")
+        .toLowerCase()
+        .includes(searchText) ||
       (doctor.specialization || "")
         .toLowerCase()
         .includes(searchText)
     );
   });
 
-  // Loading screen
+  // Loading
   if (loading) {
     return (
       <div className="doctors-page">
@@ -103,7 +95,7 @@ function Doctors() {
     );
   }
 
-  // Error screen
+  // Error
   if (error) {
     return (
       <div className="doctors-page">
@@ -124,7 +116,7 @@ function Doctors() {
     );
   }
 
-  // Doctors page
+  // Doctors display
   return (
     <div className="doctors-page">
       <div className="doctors-header">
@@ -182,7 +174,9 @@ function Doctors() {
       {filteredDoctors.length === 0 && (
         <div className="no-doctors">
           <h3>No doctors found.</h3>
-          <p>Try searching with another name or specialization.</p>
+          <p>
+            Try searching with another name or specialization.
+          </p>
         </div>
       )}
     </div>
@@ -190,3 +184,4 @@ function Doctors() {
 }
 
 export default Doctors;
+

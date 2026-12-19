@@ -7,6 +7,9 @@ import {
 } from "react-router-dom";
 import "./Login.css";
 
+const API_URL =
+  "https://wecare-backend-8aw2.onrender.com/api/users/login";
+
 function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -26,48 +29,33 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        "https://wecare-backend-8aw2.onrender.com/api/users/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-            password,
-          }),
-        }
-      );
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      });
 
-      // Safely parse backend response
-      const responseText = await response.text();
-      let data = {};
-
-      try {
-        data = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        throw new Error("Invalid server response.");
-      }
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.detail ||
-          data.message ||
-          "Login failed. Check your credentials."
+          data.message || "Invalid email or password."
         );
       }
 
-      // Verify JWT
       if (!data.token) {
-        throw new Error("JWT token was not received.");
+        throw new Error("JWT token not received.");
       }
 
-      // Save JWT
+      // Save JWT token
       localStorage.setItem("token", data.token);
 
-      // Save user information
+      // Save user details
       const loggedInUser = {
         name: data.name,
         email: data.email,
@@ -79,29 +67,31 @@ function Login() {
         JSON.stringify(loggedInUser)
       );
 
-      // Notify Navbar
       window.dispatchEvent(
         new Event("userChanged")
       );
 
       alert("Login successful!");
 
-      // Redirect
       const redirect = searchParams.get("redirect");
 
-      if (
+      // Only allow internal redirects
+      const destination =
         redirect &&
         redirect.startsWith("/") &&
         !redirect.startsWith("//")
-      ) {
-        navigate(redirect);
-      } else {
-        navigate("/");
-      }
+          ? redirect
+          : "/";
+
+      navigate(destination, { replace: true });
 
     } catch (error) {
       console.error("Login error:", error);
-      alert(error.message || "Unable to connect to server.");
+
+      alert(
+        error.message || "Unable to connect to server."
+      );
+
     } finally {
       setLoading(false);
     }
@@ -129,7 +119,10 @@ function Login() {
             required
           />
 
-          <button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            disabled={loading}
+          >
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
