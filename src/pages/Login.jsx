@@ -73,7 +73,11 @@ function Login() {
 
       alert("Login successful!");
 
-      const redirect = searchParams.get("redirect");
+     const redirect = searchParams.get("redirect");
+
+navigate(redirect || "/doctors", {
+  replace: true,
+});
 
       // Only allow internal redirects
       const destination =

@@ -123,13 +123,17 @@ function DoctorDetails() {
         </div>
 
         <button
-          className="book-doctor-button"
-          onClick={() =>
-            navigate(`/appointment?doctor=${doctor.id}`)
-          }
-        >
-          Book Appointment
-        </button>
+  className="book-doctor-button"
+  onClick={() =>
+    navigate(
+      `/login?redirect=${encodeURIComponent(
+        `/appointment?doctor=${doctor.id}`
+      )}`
+    )
+  }
+>
+  Book Appointment
+</button>
 
         <button
           onClick={() => navigate("/doctors")}

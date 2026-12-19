@@ -1,122 +1,276 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Link,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import "./Login.css";
+import "./Appointment.css";
 
-function Login() {
+const API_URL =
+  "https://wecare-backend-8aw2.onrender.com/api";
+
+function Appointment() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const selectedDoctorId = searchParams.get("doctor");
 
-  const handleLogin = async (e) => {
+  const [doctors, setDoctors] = useState([]);
+  const [patientName, setPatientName] = useState("");
+  const [email, setEmail] = useState("");
+  const [doctorId, setDoctorId] = useState(
+    selectedDoctorId || ""
+  );
+  const [appointmentDate, setAppointmentDate] =
+    useState("");
+  const [appointmentTime, setAppointmentTime] =
+    useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  // Today's date in local time
+  const today = new Date();
+  const minDate =
+    `${today.getFullYear()}-${String(
+      today.getMonth() + 1
+    ).padStart(2, "0")}-${String(
+      today.getDate()
+    ).padStart(2, "0")}`;
+
+  // Check authentication and load user
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      const redirect = `/appointment${window.location.search}`;
+
+      navigate(
+        `/login?redirect=${encodeURIComponent(redirect)}`,
+        { replace: true }
+      );
+      return;
+    }
+
+    const user = JSON.parse(
+      localStorage.getItem("user") || "{}"
+    );
+
+    setPatientName(user.name || "");
+    setEmail(user.email || "");
+
+    // Fetch doctors
+    const fetchDoctors = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/doctors`
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to load doctors.");
+        }
+
+        const data = await response.json();
+
+        setDoctors(data);
+
+        if (selectedDoctorId) {
+          const exists = data.some(
+            (doctor) =>
+              String(doctor.id) ===
+              String(selectedDoctorId)
+          );
+
+          if (!exists) {
+            setError("Selected doctor not found.");
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDoctors();
+  }, [navigate, selectedDoctorId]);
+
+  // Submit appointment
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!email || !password) {
-      alert("Please enter email and password.");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate(
+        `/login?redirect=${encodeURIComponent(
+          `/appointment?doctor=${doctorId}`
+        )}`
+      );
+      return;
+    }
+
+    if (
+      !patientName ||
+      !email ||
+      !doctorId ||
+      !appointmentDate ||
+      !appointmentTime
+    ) {
+      alert("Please fill in all fields.");
       return;
     }
 
     try {
-      setLoading(true);
+      setSubmitting(true);
+      setError("");
 
       const response = await fetch(
-        "https://wecare-backend-8aw2.onrender.com/api/users/login",
+        `${API_URL}/appointments`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
+            patientName,
             email,
-            password,
+            doctor: {
+              id: Number(doctorId),
+            },
+            appointmentDate,
+            appointmentTime,
           }),
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+        throw new Error(
+          data.message ||
+          data.error ||
+          `Booking failed: ${response.status}`
+        );
       }
 
-      if (!data.token) {
-        throw new Error("JWT token not received");
-      }
+      alert("Appointment booked successfully!");
 
-      // Store JWT token
-      localStorage.setItem("token", data.token);
+      navigate("/my-appointment");
 
-      // Store logged-in user
-      const loggedInUser = {
-        name: data.name,
-        email: data.email,
-        role: data.role,
-      };
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(loggedInUser)
+    } catch (err) {
+      console.error("Appointment error:", err);
+      setError(
+        err.message || "Unable to book appointment."
       );
-
-      window.dispatchEvent(new Event("userChanged"));
-
-      alert("Login successful!");
-
-      const redirect = searchParams.get("redirect");
-
-      navigate(redirect || "/");
-
-    } catch (error) {
-      console.error("Login error:", error);
-      alert(error.message || "Unable to connect to server.");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
-  return (
-    <div className="login-page">
-      <div className="login-box">
-        <h1>Login to WeCare</h1>
+  if (loading) {
+    return (
+      <div className="appointment-page">
+        <h2>Loading appointment details...</h2>
+      </div>
+    );
+  }
 
-        <form onSubmit={handleLogin}>
+  return (
+    <div className="appointment-page">
+      <div className="appointment-container">
+        <h1>Book Your Appointment</h1>
+
+        <p>Schedule your consultation with our doctors.</p>
+
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <label>Patient Name</label>
+
+          <input
+            type="text"
+            value={patientName}
+            onChange={(e) =>
+              setPatientName(e.target.value)
+            }
+            required
+          />
+
+          <label>Email</label>
+
           <input
             type="email"
-            placeholder="Email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
             required
           />
+
+          <label>Select Doctor</label>
+
+          <select
+            value={doctorId}
+            onChange={(e) =>
+              setDoctorId(e.target.value)
+            }
+            required
+          >
+            <option value="">Choose a doctor</option>
+
+            {doctors.map((doctor) => (
+              <option
+                key={doctor.id}
+                value={doctor.id}
+              >
+                {doctor.name} - {doctor.specialization}
+              </option>
+            ))}
+          </select>
+
+          <label>Appointment Date</label>
 
           <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            type="date"
+            min={minDate}
+            value={appointmentDate}
+            onChange={(e) =>
+              setAppointmentDate(e.target.value)
+            }
             required
           />
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+          <label>Appointment Time</label>
+
+          <input
+            type="time"
+            value={appointmentTime}
+            onChange={(e) =>
+              setAppointmentTime(e.target.value)
+            }
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={submitting || doctors.length === 0}
+          >
+            {submitting
+              ? "Booking..."
+              : "Confirm Appointment"}
           </button>
         </form>
-
-        <p>
-          Don't have an account?{" "}
-          <Link to="/register">
-            Create Account
-          </Link>
-        </p>
       </div>
     </div>
   );
 }
 
-export default Login;
+export default Appointment;
