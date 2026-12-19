@@ -42,24 +42,23 @@ The application uses React.js for the frontend and Spring Boot REST APIs for bac
 | Tools | Git, GitHub, Postman, VS Code |
 | Deployment | Vercel, Render |
 
+
 ## 📸 Screenshots
 
-Add your actual application screenshots in the `screenshots` folder.
-
 ### Home Page
-![WeCare Home Page](screenshots/home.png)
+![WeCare Home Page](./screenshots/home.png)
 
 ### Login Page
-![WeCare Login Page](screenshots/login.png)
+![WeCare Login Page](./screenshots/login.png)
 
 ### Doctors Page
-![WeCare Doctors Page](screenshots/doctors.png)
+![WeCare Doctors Page](./screenshots/doctors.png)
 
 ### Appointment Booking
-![WeCare Appointment Booking](screenshots/appointment.png)
+![WeCare Appointment Booking](./screenshots/appointment.png)
 
 ### My Appointments
-![WeCare My Appointments](screenshots/my-appointments.png)
+![WeCare My Appointments](./screenshots/my-appointments.png)
 
 ## 🏗️ System Architecture
 
